@@ -1,0 +1,2130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="icon" sizes="512x512" href="/favicon-512x512.png">
+  <link rel="apple-touch-icon" href="/favicon-512x512.png">
+
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Factoids">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="/favicon-512x512.png">
+  <meta name="theme-color" content="#eef0ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1312" media="(prefers-color-scheme: dark)">
+
+  <title>Factoids</title>
+
+  <style>
+:root {
+  color-scheme: light dark;
+
+  /* Light: paper and ink */
+  --bg: #eef0ee;
+  --surface: #fbfbfa;
+  --surface-2: #f2f4f2;
+  --field: #ffffff;
+  --line: #dde1de;
+  --line-strong: #c3cac6;
+  --text: #1b2220;
+  --muted: #566360;
+  --muted-2: #6f7b77;
+  --accent: #2f45d4;
+  --accent-hover: #2539b8;
+  --accent-text: #2f45d4;
+  --accent-soft: rgba(47, 69, 212, 0.07);
+  --selection: rgba(47, 69, 212, 0.28);
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --danger-soft: rgba(180, 35, 24, 0.08);
+  --warn: #9a5a00;
+  --warn-soft: rgba(196, 120, 0, 0.10);
+  --warn-line: rgba(196, 120, 0, 0.38);
+  --good: #17724a;
+  --shadow-dialog: 0 24px 64px rgba(20, 30, 28, 0.28);
+  --backdrop: rgba(20, 28, 26, 0.45);
+
+  --radius-panel: 14px;
+  --radius-card: 10px;
+  --radius-control: 9px;
+
+  --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-read: Charter, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1312;
+    --surface: #171c1b;
+    --surface-2: #1f2524;
+    --field: #121615;
+    --line: #29312f;
+    --line-strong: #3a4543;
+    --text: #e9eeeb;
+    --muted: #a3afab;
+    --muted-2: #85918d;
+    --accent: #4a5fe8;
+    --accent-hover: #5b6ff0;
+    --accent-text: #a9b4ff;
+    --accent-soft: rgba(138, 154, 255, 0.10);
+    --selection: rgba(138, 154, 255, 0.40);
+    --on-accent: #ffffff;
+    --danger: #ff8d85;
+    --danger-soft: rgba(255, 141, 133, 0.10);
+    --warn: #f0b955;
+    --warn-soft: rgba(240, 185, 85, 0.10);
+    --warn-line: rgba(240, 185, 85, 0.38);
+    --good: #6fd6a2;
+    --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.55);
+    --backdrop: rgba(0, 0, 0, 0.6);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--selection);
+  color: inherit;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.shell {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: calc(28px + env(safe-area-inset-top, 0px)) 0 calc(40px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- Header ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  font-family: var(--font-read);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--on-accent);
+  user-select: none;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.brand p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 600px;
+}
+
+.searchbox,
+.editor-textarea {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  background: var(--field);
+  color: var(--text);
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.searchbox:focus,
+.editor-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+
+.searchbox::placeholder,
+.editor-textarea::placeholder {
+  color: var(--muted-2);
+}
+
+.searchbox {
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  font-size: 16px;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  padding: 0 18px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 550;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: var(--surface-2);
+}
+
+.btn:active {
+  background: var(--line);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn.icon {
+  width: 44px;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.btn.ghost:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+#addBtn {
+  align-self: center;
+  margin: 0;
+}
+
+/* ---------- Layout ---------- */
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 24px;
+  align-items: start;
+}
+
+.workspace > * {
+  min-width: 0;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.panel-header .meta {
+  margin-top: 2px;
+}
+
+.panel-body {
+  padding: 16px 20px 20px;
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.status {
+  min-height: 22px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.status:empty {
+  display: none;
+}
+
+/* ---------- Summary ---------- */
+
+.summary-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-card);
+}
+
+.summary-loading .loading {
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.skeleton-lines {
+  display: grid;
+  gap: 9px;
+}
+
+.skeleton-line {
+  height: 10px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--line) 25%, var(--line-strong) 50%, var(--line) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-line:nth-child(2) { width: 92%; }
+.skeleton-line:nth-child(3) { width: 64%; }
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+#summaryBadge {
+  flex: none;
+  white-space: nowrap;
+}
+
+.summary {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-card);
+}
+
+.summary-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.summary-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--accent-text);
+}
+
+.summary-body {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-read);
+  line-height: 1.65;
+  font-size: 16px;
+}
+
+/* ---------- Results ---------- */
+
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.result-card {
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+}
+
+.result-card .result-text code,
+.result-card .result-text pre {
+  background: var(--field);
+}
+
+.result-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+}
+
+.result-text {
+  margin: 0;
+  white-space: normal;
+  font-family: var(--font-read);
+  line-height: 1.65;
+  color: var(--text);
+  font-size: 16.5px;
+  min-width: 0;
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.result-text > *,
+.summary-body > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.result-text > :last-child,
+.summary-body > :last-child {
+  margin-bottom: 0;
+}
+
+.result-text p,
+.summary-body p {
+  margin: 0 0 0.8em;
+}
+
+.result-text ul,
+.result-text ol,
+.summary-body ul,
+.summary-body ol {
+  margin: 0.4em 0 0.8em 1.3em;
+  padding: 0;
+}
+
+.result-text li,
+.summary-body li {
+  margin: 0.25em 0;
+}
+
+.result-text h1,
+.result-text h2,
+.result-text h3,
+.result-text h4,
+.summary-body h1,
+.summary-body h2,
+.summary-body h3,
+.summary-body h4 {
+  font-family: var(--font);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 1em 0 0.4em;
+}
+
+.result-text h1,
+.summary-body h1 { font-size: 1.25em; }
+.result-text h2,
+.summary-body h2 { font-size: 1.15em; }
+.result-text h3,
+.result-text h4,
+.summary-body h3,
+.summary-body h4 { font-size: 1.02em; }
+
+.result-text blockquote,
+.summary-body blockquote {
+  margin: 0.8em 0;
+  padding: 0.1em 0 0.1em 14px;
+  border-left: 3px solid var(--line-strong);
+  color: var(--muted);
+}
+
+.result-text hr,
+.summary-body hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1em 0;
+}
+
+.result-text table,
+.summary-body table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-family: var(--font);
+  font-size: 14px;
+}
+
+.result-text th,
+.result-text td,
+.summary-body th,
+.summary-body td {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.result-text code,
+.summary-body code {
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+.result-text pre,
+.summary-body pre {
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 100%;
+}
+
+.result-text pre code,
+.summary-body pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.result-text a,
+.summary-body a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.result-text img,
+.summary-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  cursor: zoom-in;
+}
+
+.result-meta {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  color: var(--muted-2);
+  font-size: 12.5px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 8px;
+  background: transparent;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.score {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.link-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 7px 11px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.link-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.link-btn:active {
+  background: var(--line);
+}
+
+.link-btn.edit {
+  color: var(--accent-text);
+}
+
+.link-btn.edit:hover {
+  background: var(--accent-soft);
+}
+
+.link-btn.danger {
+  color: var(--danger);
+}
+
+.link-btn.danger:hover {
+  background: var(--danger-soft);
+}
+
+.empty {
+  padding: 32px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+  color: var(--muted);
+  text-align: center;
+  background: transparent;
+}
+
+.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--accent-text);
+  animation: spin 0.85s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Image zoom ---------- */
+
+.zoom-dialog {
+  width: 100%;
+  height: 100%;
+  max-width: 100vw;
+  max-height: 100vh;
+  margin: 0;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: zoom-out;
+}
+
+.zoom-dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+.zoom-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: none;
+}
+
+.zoom-dialog img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  cursor: zoom-out;
+}
+
+/* ---------- Editor dialog ---------- */
+
+dialog {
+  width: min(720px, calc(100% - 24px));
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  padding: 0;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-dialog);
+}
+
+dialog::backdrop {
+  background: var(--backdrop);
+  backdrop-filter: blur(2px);
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-head h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.modal-head .meta {
+  margin-top: 3px;
+  max-width: 52ch;
+}
+
+.modal-head .btn.icon {
+  margin: -4px -6px 0 0;
+  height: 36px;
+  width: 36px;
+  font-size: 22px;
+}
+
+.modal-body {
+  padding: 18px 20px 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.editor-textarea {
+  min-height: 240px;
+  resize: vertical;
+  padding: 14px;
+  border-radius: var(--radius-card);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.modal-actions .left,
+.modal-actions .right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.danger-outline {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.sidebar-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.help {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Code blocks with copy button ---------- */
+
+.code-block {
+  margin: 0.8em 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.result-card .code-block {
+  background: var(--field);
+}
+
+.code-block-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px 3px 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font);
+}
+
+.code-lang {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+.code-block .link-btn {
+  margin-left: auto;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.code-block .link-btn[data-state="copied"] {
+  color: var(--good);
+}
+
+.code-block .link-btn[data-state="failed"] {
+  color: var(--danger);
+}
+
+.result-text .code-block > pre,
+.summary-body .code-block > pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* ---------- Auth banner & editor error ---------- */
+
+.auth-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--warn-line);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius-card);
+  background: var(--warn-soft);
+}
+
+.auth-banner-text {
+  flex: 1 1 280px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.auth-banner-text strong {
+  margin-right: 4px;
+  color: var(--warn);
+}
+
+.auth-banner-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.auth-banner .btn {
+  height: 36px;
+  padding: 0 14px;
+}
+
+.editor-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-control);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.editor-error .link-btn {
+  border-color: currentColor;
+  color: inherit;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.load-more {
+  display: flex;
+  justify-content: center;
+}
+
+.load-more[hidden] {
+  display: none;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1080px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .topbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .toolbar {
+    max-width: none;
+  }
+
+  .workspace > section {
+    order: 2;
+  }
+
+  .workspace > aside {
+    order: 1;
+  }
+}
+
+@media (max-width: 680px) {
+  .shell {
+    width: min(100% - 24px, 1180px);
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  }
+
+  .topbar {
+    padding-bottom: 16px;
+  }
+
+  .workspace {
+    margin-top: 16px;
+    gap: 16px;
+  }
+
+  .panel-header,
+  .panel-body,
+  .modal-head,
+  .modal-body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .brand p {
+    display: none;
+  }
+
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .toolbar .searchbox {
+    grid-column: 1 / -1;
+  }
+
+  .result-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .actions {
+    justify-content: flex-start;
+    margin-left: -11px;
+  }
+
+  .result-text {
+    font-size: 16px;
+  }
+
+  .modal-actions .right {
+    width: 100%;
+  }
+
+  .modal-actions .right > * {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+
+  .spinner {
+    animation-duration: 2s;
+  }
+
+  .skeleton-line {
+    animation: none;
+  }
+}
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+</head>
+
+<body>
+  <div class="shell">
+    <div id="authBanner" class="auth-banner" role="alert" hidden>
+      <div class="auth-banner-text">
+        <strong>Please log in again.</strong>
+        <span id="authBannerMsg"></span>
+      </div>
+      <div class="auth-banner-actions">
+        <button type="button" id="authLoginBtn" class="btn">Log in (new tab)</button>
+        <button type="button" id="authDismissBtn" class="btn ghost">Dismiss</button>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">F</div>
+        <div>
+          <h1>Factoids</h1>
+          <p>Semantic search, curated summaries.</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input id="searchInput" class="searchbox" type="search" placeholder="Search factoids…" autocomplete="off" />
+        <button id="searchBtn" class="btn primary">Search</button>
+        <button id="addBtn" class="btn icon" title="Add factoid" aria-label="Add factoid">+</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Results</h2>
+            <div id="resultsMeta" class="meta">Enter a query to search your factoids.</div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="stack">
+            <div id="status" class="status" role="status" aria-live="polite"></div>
+            <div id="results" class="results"></div>
+            <div id="loadMoreWrap" class="load-more" hidden>
+              <button type="button" id="loadMoreBtn" class="btn">Load more results</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar-grid">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>AI Summary</h2>
+              <div class="meta">Generated from the strongest matching factoids.</div>
+            </div>
+            <div id="summaryBadge" class="meta" role="status" aria-live="polite"></div>
+          </div>
+          <div class="panel-body">
+            <div id="summaryLoading" class="summary-loading" role="status" aria-live="polite" hidden>
+              <span class="loading"><span class="spinner" aria-hidden="true"></span><span id="summaryLoadingText">Generating summary…</span></span>
+              <div class="skeleton-lines" aria-hidden="true">
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+              </div>
+            </div>
+            <div id="summaryWrap" class="summary" hidden>
+              <div class="summary-head">
+                <h3 class="summary-title">Summary</h3>
+                <span id="summaryInfo" class="meta"></span>
+              </div>
+              <div id="summaryText" class="summary-body"></div>
+            </div>
+            <div id="summaryEmpty" class="empty">Search something to generate a summary.</div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="editorDialog">
+    <form id="editorForm" method="dialog">
+      <div class="modal-head">
+        <div>
+          <h3 id="editorTitle">Add factoid</h3>
+          <div id="editorSubtitle" class="meta">Create a new factoid in your personal store.</div>
+        </div>
+        <button type="button" id="closeBtn" class="btn icon ghost" aria-label="Close dialog" title="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <input id="editorId" type="hidden" />
+        <textarea id="editorText" class="editor-textarea" placeholder="Write the factoid here…" required></textarea>
+        <div id="editorError" class="editor-error" role="alert" hidden></div>
+        <div class="modal-actions">
+          <div class="right">
+            <button type="button" id="cancelBtn" class="btn">Cancel</button>
+            <button type="submit" id="saveBtn" class="btn primary">Save</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="imageZoom" class="zoom-dialog" aria-label="Enlarged image">
+    <img id="imageZoomImg" alt="" />
+  </dialog>
+
+  <script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+   * Config
+   * ===================================================================== */
+  const SEARCH_LIMIT = 10;
+  const SEARCH_PAGE_MAX = 100; // API maximum 'limit' per request
+  const SEARCH_MAX = 1000; // most results we page through (API caps the offset)
+  const SEARCH_DEBOUNCE_MS = 750;
+  const UPLOAD_URL = 'https://uploads.wimmenhove.net/upload';
+  const UPLOAD_ORIGIN = 'https://uploads.wimmenhove.net/';
+  const BASE_TITLE = document.title;
+
+  /* =====================================================================
+   * DOM references and state
+   * ===================================================================== */
+  const $ = (id) => document.getElementById(id);
+
+  const els = {
+    searchInput: $('searchInput'),
+    searchBtn: $('searchBtn'),
+    addBtn: $('addBtn'),
+    status: $('status'),
+    resultsMeta: $('resultsMeta'),
+    summaryBadge: $('summaryBadge'),
+    summaryWrap: $('summaryWrap'),
+    summaryEmpty: $('summaryEmpty'),
+    summaryLoading: $('summaryLoading'),
+    summaryLoadingText: $('summaryLoadingText'),
+    summaryText: $('summaryText'),
+    summaryInfo: $('summaryInfo'),
+    results: $('results'),
+    loadMoreWrap: $('loadMoreWrap'),
+    loadMoreBtn: $('loadMoreBtn'),
+    authBanner: $('authBanner'),
+    authBannerMsg: $('authBannerMsg'),
+    authLoginBtn: $('authLoginBtn'),
+    authDismissBtn: $('authDismissBtn'),
+    editorDialog: $('editorDialog'),
+    editorForm: $('editorForm'),
+    editorTitle: $('editorTitle'),
+    editorSubtitle: $('editorSubtitle'),
+    editorId: $('editorId'),
+    editorText: $('editorText'),
+    editorError: $('editorError'),
+    saveBtn: $('saveBtn'),
+    cancelBtn: $('cancelBtn'),
+    closeBtn: $('closeBtn'),
+    zoomDialog: $('imageZoom'),
+    zoomImg: $('imageZoomImg'),
+  };
+
+  const state = {
+    mode: 'add',
+    currentEditId: null,
+    debounceTimer: null,
+    activeQuery: '',
+    searchSeq: 0,
+    controller: null,
+    results: [],
+    nextOffset: 0,
+    hasMore: false,
+    loadingMore: false,
+    moreController: null,
+    saving: false,
+    pendingUploads: 0,
+  };
+
+  /* =====================================================================
+   * Small helpers
+   * ===================================================================== */
+  const isAbort = (error) => error?.name === 'AbortError';
+
+  function snippet(text, max = 160) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    return t.length > max ? `${t.slice(0, max - 1)}…` : t;
+  }
+
+  function formatDate(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    const hasTime = /T|\d:\d/.test(String(value));
+    return new Intl.DateTimeFormat(undefined, hasTime
+      ? { dateStyle: 'medium', timeStyle: 'short' }
+      : { dateStyle: 'medium' }).format(date);
+  }
+
+  function findResult(id) {
+    return state.results.find((r) => String(r.id) === String(id));
+  }
+
+  function openLoginTab() {
+    // Opens the app in a new tab: the auth portal intercepts it, and sends
+    // the user back here afterwards. Keeps any unsaved editor text intact.
+    window.open(location.href, '_blank', 'noopener');
+  }
+
+  /* =====================================================================
+   * Markdown rendering
+   * ===================================================================== */
+  const md = window.markdownit({
+    html: false,
+    linkify: true,
+    breaks: true,
+    typographer: true,
+  });
+
+  // Every link opens in a new tab.
+  DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+    if (node.tagName === 'A' && node.hasAttribute('href')) {
+      node.setAttribute('target', '_blank');
+      node.setAttribute('rel', 'noopener noreferrer');
+    }
+  });
+
+  function renderMarkdown(value) {
+    return DOMPurify.sanitize(md.render(String(value ?? '')));
+  }
+
+  async function copyToClipboard(text) {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // fall through to the legacy path (e.g. insecure context or denied permission)
+    }
+
+    const previouslyFocused = document.activeElement;
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    }
+    area.remove();
+    previouslyFocused?.focus?.();
+    return ok;
+  }
+
+  // Wraps each code block in a small header bar with a "Copy" button that
+  // copies that block's contents (and nothing else).
+  function addCopyButtons(container) {
+    for (const pre of container.querySelectorAll('pre')) {
+      if (pre.parentElement?.classList.contains('code-block')) continue;
+
+      const code = pre.querySelector('code');
+      const language = (code?.className.match(/language-([\w+#.-]+)/) || [])[1] || '';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'code-block';
+
+      const bar = document.createElement('div');
+      bar.className = 'code-block-bar';
+
+      const label = document.createElement('span');
+      label.className = 'code-lang';
+      label.textContent = language;
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'link-btn';
+      button.textContent = 'Copy';
+      button.setAttribute('aria-label', 'Copy code to clipboard');
+      button.setAttribute('aria-live', 'polite');
+
+      let resetTimer = null;
+      button.addEventListener('click', async () => {
+        const ok = await copyToClipboard(pre.textContent.replace(/\n$/, ''));
+        button.textContent = ok ? 'Copied' : 'Copy failed';
+        button.dataset.state = ok ? 'copied' : 'failed';
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          button.textContent = 'Copy';
+          delete button.dataset.state;
+        }, 1800);
+      });
+
+      bar.append(label, button);
+      pre.replaceWith(wrap);
+      wrap.append(bar, pre);
+    }
+  }
+
+  // Post-processes freshly rendered Markdown: images become keyboard-reachable
+  // (they open the zoom view) and code blocks get copy buttons.
+  function enhanceContent(container) {
+    for (const img of container.querySelectorAll('img')) {
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', img.alt ? `Enlarge image: ${img.alt}` : 'Enlarge image');
+    }
+    addCopyButtons(container);
+  }
+
+  /* =====================================================================
+   * Auth banner
+   * ===================================================================== */
+  function showAuthBanner(message) {
+    els.authBannerMsg.textContent = message;
+    els.authBanner.hidden = false;
+  }
+
+  function hideAuthBanner() {
+    els.authBanner.hidden = true;
+  }
+
+  /* =====================================================================
+   * API layer
+   * ===================================================================== */
+  class ApiError extends Error {
+    constructor(message, { status = 0, auth = false } = {}) {
+      super(message);
+      this.name = 'ApiError';
+      this.status = status;
+      this.auth = auth;
+    }
+  }
+
+  function authFailure(status = 401) {
+    const message = status === 403
+      ? 'Access denied (403). Your login session may have expired, or your account may not be allowed to use this app. Log in again, then retry.'
+      : 'You are not signed in, or your login session has expired. Log in again, then retry.';
+    showAuthBanner(message);
+    return new ApiError(message, { status, auth: true });
+  }
+
+  // When a request fails at the network level, it may be because the auth
+  // portal redirected it to another origin (blocked by CORS). A HEAD request
+  // that is not allowed to follow redirects tells us whether that happened.
+  async function sessionLooksExpired() {
+    try {
+      const probe = await fetch(`${location.pathname}?_session_check=${Date.now()}`, {
+        method: 'HEAD',
+        redirect: 'manual',
+        cache: 'no-store',
+        credentials: 'same-origin',
+      });
+      return probe.type === 'opaqueredirect' || probe.status === 401 || probe.status === 403;
+    } catch {
+      return false;
+    }
+  }
+
+  function formatDetail(detail) {
+    if (typeof detail === 'string') return detail;
+    if (Array.isArray(detail)) {
+      return detail.map((d) => d?.msg ?? JSON.stringify(d)).join('; ');
+    }
+    return JSON.stringify(detail);
+  }
+
+  async function readErrorDetail(response) {
+    const fallback = `${response.status} ${response.statusText}`.trim();
+    let text = '';
+    try {
+      text = await response.text();
+    } catch {
+      return fallback;
+    }
+    if (!text) return fallback;
+    try {
+      const body = JSON.parse(text);
+      return formatDetail(body?.detail ?? body) || fallback;
+    } catch {
+      return /^\s*</.test(text) ? fallback : text.slice(0, 300);
+    }
+  }
+
+  async function apiFetch(path, options = {}) {
+    const headers = new Headers(options.headers || {});
+    headers.set('Content-Type', 'application/json');
+    headers.set('Accept', 'application/json');
+    headers.set('X-Requested-With', 'XMLHttpRequest'); // lets auth proxies answer 401 instead of redirecting
+
+    let response;
+    try {
+      response = await fetch(path, { ...options, headers });
+    } catch (error) {
+      if (isAbort(error)) throw error;
+      if (navigator.onLine === false) throw new ApiError('You appear to be offline.');
+      if (await sessionLooksExpired()) throw authFailure(401);
+      throw new ApiError('Could not reach the server.');
+    }
+
+    if (response.status === 401 || response.status === 403) {
+      throw authFailure(response.status);
+    }
+
+    if (!response.ok) {
+      throw new ApiError(await readErrorDetail(response), { status: response.status });
+    }
+
+    // A login page served in place of JSON means the session is gone.
+    if (response.status !== 204 && /text\/html/i.test(response.headers.get('content-type') || '')) {
+      throw authFailure(401);
+    }
+
+    hideAuthBanner();
+    if (response.status === 204) return null;
+    return await response.json();
+  }
+
+  const addFactoid = (text) =>
+    apiFetch('/factoids', { method: 'POST', body: JSON.stringify({ text }) });
+
+  const deleteFactoid = (id) =>
+    apiFetch(`/factoids/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+  /* =====================================================================
+   * Rendering
+   * ===================================================================== */
+  function setStatusLoading(message) {
+    const wrap = document.createElement('span');
+    wrap.className = 'loading';
+    const spinner = document.createElement('span');
+    spinner.className = 'spinner';
+    spinner.setAttribute('aria-hidden', 'true');
+    wrap.append(spinner, ` ${message}`);
+    els.status.replaceChildren(wrap);
+  }
+
+  function setStatusText(message) {
+    els.status.textContent = message || '';
+  }
+
+  function renderEmpty(message) {
+    els.results.replaceChildren();
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = message;
+    els.results.appendChild(empty);
+  }
+
+  function appendChip(container, text, extraClass = '', title = '') {
+    const chip = document.createElement('span');
+    chip.className = `chip${extraClass ? ` ${extraClass}` : ''}`;
+    chip.textContent = text;
+    if (title) chip.title = title;
+    container.appendChild(chip);
+  }
+
+  function renderResults(results, { append = false } = {}) {
+    if (!append) {
+      els.results.replaceChildren();
+
+      if (!results.length) {
+        renderEmpty('No matching factoids found.');
+        return;
+      }
+    }
+
+    const frag = document.createDocumentFragment();
+
+    for (const item of results) {
+      const article = document.createElement('article');
+      article.className = 'result-card';
+      article.dataset.id = item.id;
+
+      const top = document.createElement('div');
+      top.className = 'result-top';
+
+      const text = document.createElement('div');
+      text.className = 'result-text';
+      text.innerHTML = renderMarkdown(item.text || '');
+      enhanceContent(text);
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      const label = snippet(item.text, 60);
+
+      const editBtn = document.createElement('button');
+      editBtn.className = 'link-btn edit';
+      editBtn.dataset.action = 'edit';
+      editBtn.dataset.id = item.id;
+      editBtn.textContent = 'Edit';
+      editBtn.setAttribute('aria-label', `Edit: ${label}`);
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.className = 'link-btn danger';
+      deleteBtn.dataset.action = 'delete';
+      deleteBtn.dataset.id = item.id;
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.setAttribute('aria-label', `Delete: ${label}`);
+
+      actions.append(editBtn, deleteBtn);
+      top.append(text, actions);
+
+      const meta = document.createElement('div');
+      meta.className = 'result-meta';
+
+      if (typeof item.score === 'number') {
+        appendChip(meta, `Score ${(item.score * 100).toFixed(1)}%`, 'score');
+      }
+
+      if (item.created_at) {
+        appendChip(meta, formatDate(item.created_at), '', String(item.created_at));
+      }
+
+      article.append(top, meta);
+      frag.appendChild(article);
+    }
+
+    els.results.appendChild(frag);
+  }
+
+  const SUMMARY_EMPTY_TEXT = 'Search something to generate a summary.';
+
+  function resetSummary(message = '') {
+    els.summaryLoading.hidden = true;
+    els.summaryWrap.hidden = true;
+    els.summaryEmpty.hidden = false;
+    els.summaryEmpty.textContent = message || SUMMARY_EMPTY_TEXT;
+    els.summaryBadge.textContent = '';
+  }
+
+  function setSummaryLoading(message) {
+    els.summaryLoadingText.textContent = message;
+    els.summaryLoading.hidden = false;
+    els.summaryWrap.hidden = true;
+    els.summaryEmpty.hidden = true;
+    els.summaryBadge.textContent = '';
+  }
+
+  async function updateSummary(query, ids, signal, seq) {
+    if (!ids.length) {
+      resetSummary('No IDs to summarize.');
+      return;
+    }
+
+    try {
+      const data = await apiFetch('/summarize', {
+        method: 'POST',
+        body: JSON.stringify({ query, ids }),
+        signal,
+      });
+
+      if (seq !== state.searchSeq) return;
+
+      els.summaryText.innerHTML = renderMarkdown(data.answer || '');
+      enhanceContent(els.summaryText);
+      els.summaryInfo.textContent = `${ids.length} factoid UUID${ids.length === 1 ? '' : 's'} used`;
+      els.summaryLoading.hidden = true;
+      els.summaryWrap.hidden = false;
+      els.summaryEmpty.hidden = true;
+      els.summaryBadge.textContent = 'Summary ready';
+    } catch (error) {
+      if (isAbort(error) || seq !== state.searchSeq) return;
+      els.summaryLoading.hidden = true;
+      els.summaryWrap.hidden = false;
+      els.summaryEmpty.hidden = true;
+      els.summaryText.textContent = `Summary failed: ${error.message}`;
+      els.summaryInfo.textContent = '';
+      els.summaryBadge.textContent = 'Summary unavailable';
+    }
+  }
+
+  /* =====================================================================
+   * URL / history  (?q=… so the back button and shareable links work)
+   *
+   *  commit : Enter / Search button. Adds a history entry.
+   *  typing : search-as-you-type. A burst of typing shares one entry.
+   *  none   : page load, back/forward, refresh after edit/delete.
+   * ===================================================================== */
+  function getUrlQuery() {
+    return (new URLSearchParams(location.search).get('q') || '').trim();
+  }
+
+  function syncUrl(query, mode) {
+    if (mode === 'none') return;
+
+    const url = new URL(location.href);
+    if (query) url.searchParams.set('q', query);
+    else url.searchParams.delete('q');
+
+    const current = getUrlQuery();
+    const wasTyped = Boolean(history.state?.typed);
+
+    if (mode === 'commit') {
+      if (wasTyped || query === current) {
+        history.replaceState({ q: query }, '', url);
+      } else {
+        history.pushState({ q: query }, '', url);
+      }
+    } else if (mode === 'typing') {
+      if (query === current) return;
+      if (wasTyped) history.replaceState({ q: query, typed: true }, '', url);
+      else history.pushState({ q: query, typed: true }, '', url);
+    }
+  }
+
+  function updateTitle(query) {
+    document.title = query ? `${query} – ${BASE_TITLE}` : BASE_TITLE;
+  }
+
+  /* =====================================================================
+   * Search
+   * ===================================================================== */
+  async function runSearch(query, { summary = true, history: historyMode = 'none', count = SEARCH_LIMIT } = {}) {
+    clearTimeout(state.debounceTimer);
+    state.controller?.abort();
+    const controller = new AbortController();
+    state.controller = controller;
+    const seq = ++state.searchSeq;
+    state.activeQuery = query;
+    state.moreController?.abort();
+    state.loadingMore = false;
+    state.nextOffset = 0;
+    setHasMore(false);
+
+    syncUrl(query, historyMode);
+    updateTitle(query);
+    resetSummary();
+    setStatusText('');
+
+    if (!query) {
+      state.results = [];
+      els.resultsMeta.textContent = 'Enter a query to search your factoids.';
+      renderEmpty('Type a search term to find factoids.');
+      return;
+    }
+
+    els.resultsMeta.textContent = `Searching for “${query}”…`;
+    setStatusLoading('Running vector search…');
+    if (summary) setSummaryLoading('Preparing summary…');
+
+    try {
+      // Normally one request for the first page. After an edit/delete we may
+      // reload several pages' worth, in chunks the API accepts.
+      let results = [];
+      let more = false;
+      while (results.length < count) {
+        const want = Math.min(SEARCH_PAGE_MAX, count - results.length);
+        const page = await fetchSearchPage(query, want, results.length, controller.signal);
+        if (seq !== state.searchSeq) return;
+        results = results.concat(page);
+        more = page.length >= want;
+        if (!more) break;
+      }
+
+      state.results = results;
+      state.nextOffset = results.length;
+      const n = state.results.length;
+      els.resultsMeta.textContent = `Top ${n} result${n === 1 ? '' : 's'} for “${query}”.`;
+      renderResults(state.results);
+      setHasMore(more && n < SEARCH_MAX);
+
+      if (!summary) {
+        setStatusText('');
+        resetSummary('Press Enter or Search for an AI summary.');
+        return;
+      }
+
+      setStatusText('');
+      setSummaryLoading('Generating summary…');
+      await updateSummary(
+        query,
+        state.results.map((r) => r.id).slice(0, SEARCH_LIMIT),
+        controller.signal,
+        seq,
+      );
+      if (seq === state.searchSeq) setStatusText('');
+    } catch (error) {
+      if (isAbort(error) || seq !== state.searchSeq) return;
+      els.resultsMeta.textContent = 'Search failed.';
+      renderEmpty(`Search error: ${error.message}`);
+      setStatusText('');
+      resetSummary();
+    }
+  }
+
+  const submitSearch = () =>
+    runSearch(els.searchInput.value.trim(), { summary: true, history: 'commit' });
+
+  // After an edit/delete, keep as many results loaded as the user had.
+  const refreshSearch = () => {
+    const query = els.searchInput.value.trim();
+    return runSearch(query, {
+      summary: true,
+      history: 'none',
+      count: query === state.activeQuery ? Math.max(state.nextOffset, SEARCH_LIMIT) : SEARCH_LIMIT,
+    });
+  };
+
+  function setHasMore(value) {
+    state.hasMore = value;
+    els.loadMoreWrap.hidden = !value;
+    els.loadMoreBtn.disabled = false;
+    els.loadMoreBtn.textContent = 'Load more results';
+  }
+
+  async function fetchSearchPage(query, limit, offset, signal) {
+    const data = await apiFetch(
+      `/factoids/search?query=${encodeURIComponent(query)}&limit=${limit}&offset=${offset}`,
+      { signal },
+    );
+    return data.results || [];
+  }
+
+  // Fetches only the next page and appends it.
+  async function loadMore() {
+    if (state.loadingMore || !state.hasMore || !state.activeQuery) return;
+
+    const query = state.activeQuery;
+    const seq = state.searchSeq;
+    const controller = new AbortController();
+    state.moreController = controller;
+    state.loadingMore = true;
+    els.loadMoreBtn.disabled = true;
+    els.loadMoreBtn.textContent = 'Loading…';
+
+    try {
+      const page = await fetchSearchPage(query, SEARCH_LIMIT, state.nextOffset, controller.signal);
+      if (seq !== state.searchSeq) return;
+
+      // Guard against duplicates if rankings shifted (e.g. a note was added).
+      const known = new Set(state.results.map((r) => String(r.id)));
+      const fresh = page.filter((r) => !known.has(String(r.id)));
+
+      state.results = state.results.concat(fresh);
+      state.nextOffset += page.length;
+      renderResults(fresh, { append: true });
+
+      const n = state.results.length;
+      els.resultsMeta.textContent = `Top ${n} result${n === 1 ? '' : 's'} for “${query}”.`;
+      setHasMore(page.length >= SEARCH_LIMIT && state.nextOffset < SEARCH_MAX);
+    } catch (error) {
+      if (isAbort(error) || seq !== state.searchSeq) return;
+      setStatusText(`Could not load more results: ${error.message}`);
+      setHasMore(true);
+    } finally {
+      if (seq === state.searchSeq) state.loadingMore = false;
+    }
+  }
+
+  /* =====================================================================
+   * Editor dialog
+   * ===================================================================== */
+  function clearEditorError() {
+    els.editorError.hidden = true;
+    els.editorError.replaceChildren();
+  }
+
+  function showEditorError(error) {
+    const message = document.createElement('span');
+    message.textContent = error?.message || String(error);
+    els.editorError.replaceChildren(message);
+
+    if (error?.auth) {
+      const loginBtn = document.createElement('button');
+      loginBtn.type = 'button';
+      loginBtn.className = 'link-btn';
+      loginBtn.textContent = 'Log in (new tab)';
+      loginBtn.addEventListener('click', openLoginTab);
+      els.editorError.appendChild(loginBtn);
+    }
+    els.editorError.hidden = false;
+  }
+
+  function setSaving(on) {
+    state.saving = on;
+    els.saveBtn.disabled = on;
+    els.cancelBtn.disabled = on;
+    els.closeBtn.disabled = on;
+    els.saveBtn.textContent = on ? 'Saving…' : 'Save';
+  }
+
+  function openEditor({ mode, id = null, text = '' }) {
+    state.mode = mode;
+    state.currentEditId = id;
+    clearEditorError();
+    els.editorId.value = id || '';
+    els.editorText.value = text || '';
+    els.editorTitle.textContent = mode === 'edit' ? 'Edit factoid' : 'Add factoid';
+    els.editorSubtitle.textContent = mode === 'edit'
+      ? 'Saving adds the new version first, then deletes the old one, so the replacement receives a fresh UUID.'
+      : 'Create a new factoid in your personal store.';
+    els.editorDialog.showModal();
+    requestAnimationFrame(() => els.editorText.focus());
+  }
+
+  function closeEditor() {
+    if (els.editorDialog.open) els.editorDialog.close();
+  }
+
+  // Runs however the dialog closes (buttons, Esc), so state never goes stale.
+  els.editorDialog.addEventListener('close', () => {
+    state.currentEditId = null;
+    state.mode = 'add';
+    els.editorForm.reset();
+    clearEditorError();
+  });
+
+  // Don't let Esc dismiss the dialog mid-save.
+  els.editorDialog.addEventListener('cancel', (event) => {
+    if (state.saving) event.preventDefault();
+  });
+
+  async function saveEditor() {
+    if (state.saving) return;
+
+    if (state.pendingUploads > 0) {
+      showEditorError(new Error('An image is still uploading. Wait for it to finish, then save.'));
+      return;
+    }
+
+    const text = els.editorText.value.trim();
+    if (!text) {
+      els.editorText.focus();
+      return;
+    }
+
+    const isEdit = state.mode === 'edit' && Boolean(state.currentEditId);
+    const oldId = state.currentEditId;
+
+    setSaving(true);
+    clearEditorError();
+
+    // Add first. If it fails the dialog stays open with the text intact, and
+    // for an edit the original is untouched.
+    try {
+      await addFactoid(text);
+    } catch (error) {
+      setSaving(false);
+      showEditorError(error);
+      return;
+    }
+
+    let deleteError = null;
+    if (isEdit) {
+      try {
+        await deleteFactoid(oldId);
+      } catch (error) {
+        deleteError = error;
+      }
+    }
+
+    setSaving(false);
+    closeEditor();
+    if (!isEdit) els.searchInput.focus();
+    await refreshSearch();
+
+    if (deleteError) {
+      setStatusText(`Saved the new version, but could not delete the old one (${deleteError.message}). You may see a duplicate.`);
+    }
+  }
+
+  async function handleDelete(id) {
+    const item = findResult(id);
+    const label = item ? snippet(item.text) : id;
+    if (!confirm(`Delete this factoid?\n\n${label}`)) return;
+
+    setStatusLoading('Deleting factoid…');
+
+    try {
+      await deleteFactoid(id);
+      await refreshSearch();
+    } catch (error) {
+      setStatusText(`Delete failed: ${error.message}`);
+    }
+  }
+
+  function handleEdit(id) {
+    const item = findResult(id);
+    openEditor({ mode: 'edit', id, text: item?.text || '' });
+  }
+
+  /* =====================================================================
+   * Image zoom
+   * ===================================================================== */
+  function openZoom(img) {
+    els.zoomImg.src = img.currentSrc || img.src;
+    els.zoomImg.alt = img.alt || '';
+    els.zoomDialog.showModal();
+  }
+
+  els.zoomDialog.addEventListener('click', () => els.zoomDialog.close());
+  els.zoomDialog.addEventListener('close', () => els.zoomImg.removeAttribute('src'));
+
+  for (const container of [els.results, els.summaryText]) {
+    container.addEventListener('click', (event) => {
+      const img = event.target.closest('img');
+      if (!img) return;
+      event.preventDefault();
+      openZoom(img);
+    });
+
+    container.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const img = event.target.closest('img');
+      if (!img) return;
+      event.preventDefault();
+      openZoom(img);
+    });
+  }
+
+  /* =====================================================================
+   * Image paste -> upload -> Markdown
+   * ===================================================================== */
+  els.editorText.addEventListener('paste', async (event) => {
+    const items = Array.from(event.clipboardData?.items || []);
+    const imageItem = items.find(
+      (item) => item.kind === 'file' && item.type.startsWith('image/'),
+    );
+    if (!imageItem) return;
+
+    const file = imageItem.getAsFile();
+    if (!file) return;
+
+    event.preventDefault();
+
+    const field = els.editorText;
+    const start = field.selectionStart;
+    const end = field.selectionEnd;
+    const placeholder = `__UPLOADING_IMAGE_${crypto.randomUUID()}__`;
+
+    field.value = field.value.slice(0, start) + placeholder + field.value.slice(end);
+    const caret = start + placeholder.length;
+    field.setSelectionRange(caret, caret);
+
+    const replacePlaceholder = (replacement) => {
+      const idx = field.value.indexOf(placeholder);
+      if (idx === -1) return;
+      field.value = field.value.slice(0, idx) + replacement + field.value.slice(idx + placeholder.length);
+      field.setSelectionRange(idx + replacement.length, idx + replacement.length);
+    };
+
+    state.pendingUploads += 1;
+    try {
+      const form = new FormData();
+      form.append('files', file, file.name || 'pasted-image.png');
+
+      let res;
+      try {
+        res = await fetch(UPLOAD_URL, { method: 'POST', body: form });
+      } catch {
+        throw new Error('could not reach the upload server (if you are behind a login, your session may have expired)');
+      }
+
+      if (res.status === 401 || res.status === 403) {
+        showAuthBanner('The image upload was refused. Your login session may have expired. Log in again, then paste the image again.');
+        throw new Error(`not authorized (${res.status}), log in again`);
+      }
+      if (!res.ok) throw new Error(`upload failed: ${res.status}`);
+
+      const data = await res.json();
+      const uploaded = data?.files?.[0];
+      if (!uploaded?.url) throw new Error('unexpected response from upload server');
+
+      const url = new URL(uploaded.url, UPLOAD_ORIGIN).href;
+      const filename = String(uploaded.filename || file.name || 'image').replace(/[\[\]]/g, '');
+      replacePlaceholder(`![${filename}](${url})`);
+    } catch (error) {
+      replacePlaceholder(`[image upload failed: ${error.message || error}]`);
+      console.error(error);
+    } finally {
+      state.pendingUploads -= 1;
+    }
+  });
+
+  /* =====================================================================
+   * Event wiring
+   * ===================================================================== */
+  els.searchBtn.addEventListener('click', submitSearch);
+
+  els.searchInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      submitSearch();
+    }
+  });
+
+  // Search-as-you-type shows results only; the (costly) AI summary waits for
+  // Enter / the Search button.
+  els.searchInput.addEventListener('input', () => {
+    clearTimeout(state.debounceTimer);
+    state.debounceTimer = setTimeout(() => {
+      const query = els.searchInput.value.trim();
+      if (query) runSearch(query, { summary: false, history: 'typing' });
+    }, SEARCH_DEBOUNCE_MS);
+  });
+
+  els.addBtn.addEventListener('click', () => openEditor({ mode: 'add' }));
+  els.cancelBtn.addEventListener('click', closeEditor);
+  els.closeBtn.addEventListener('click', closeEditor);
+
+  els.editorForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    await saveEditor();
+  });
+
+  els.results.addEventListener('click', async (event) => {
+    const target = event.target.closest('[data-action]');
+    if (!target) return;
+    const { action, id } = target.dataset;
+    if (!id) return;
+    if (action === 'delete') await handleDelete(id);
+    if (action === 'edit') handleEdit(id);
+  });
+
+  els.loadMoreBtn.addEventListener('click', loadMore);
+
+  els.authLoginBtn.addEventListener('click', openLoginTab);
+  els.authDismissBtn.addEventListener('click', hideAuthBanner);
+
+  // Back / forward: restore the query from the URL.
+  window.addEventListener('popstate', () => {
+    const query = getUrlQuery();
+    els.searchInput.value = query;
+    runSearch(query, { summary: true, history: 'none' });
+  });
+
+  // After logging in via another tab, coming back retries automatically.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !els.authBanner.hidden && state.activeQuery) {
+      runSearch(state.activeQuery, { summary: true, history: 'none' });
+    }
+  });
+
+  /* =====================================================================
+   * Init
+   * ===================================================================== */
+  const initialQuery = getUrlQuery();
+  if (initialQuery) {
+    els.searchInput.value = initialQuery;
+    runSearch(initialQuery, { summary: true, history: 'none' });
+  } else {
+    renderEmpty('Type a search term to find factoids.');
+  }
+  els.searchInput.focus();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch((error) => {
+        console.warn('Service worker registration failed:', error);
+      });
+    });
+  }
+})();
+  </script>
+</body>
+</html>
