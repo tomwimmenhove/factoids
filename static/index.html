@@ -1890,10 +1890,14 @@ dialog::backdrop {
   }
 
   // Enter, the Search button and picking a history entry all end up here.
+  const touchPrimary = window.matchMedia('(pointer: coarse)');
   const submitSearch = () => {
     const query = els.searchInput.value.trim();
     recordSearch(query);
     closeHistory();
+    // Clicking the Search button already moves focus off the input, which hides
+    // the on-screen keyboard. Do the same for Enter / history picks on touch devices.
+    if (touchPrimary.matches) els.searchInput.blur();
     return runSearch(query, { summary: true, history: 'commit' });
   };
 
