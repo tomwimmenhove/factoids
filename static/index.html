@@ -2177,8 +2177,12 @@ dialog::backdrop {
       if (!uploaded?.url) throw new Error('unexpected response from upload server');
 
       const url = new URL(uploaded.url, UPLOAD_ORIGIN).href;
-      const filename = String(uploaded.filename || file.name || 'image').replace(/[\[\]]/g, '');
-      replacePlaceholder(`![${filename}](${url})`);
+      const rawName = String(uploaded.filename || file.name || 'image');
+      const alt = rawName
+        .replace(/\.[^./\\]+$/, '')
+        .replace(/[\[\]]/g, '')
+        || 'image';
+      replacePlaceholder(`![${alt}](${url})`);
     } catch (error) {
       replacePlaceholder(`[image upload failed: ${error.message || error}]`);
       console.error(error);
