@@ -856,8 +856,14 @@ async def ensure_enrich_indexes(collection_name: str) -> None:
 
 async def _user_collections() -> list[str]:
     prefix = f"{QDRANT_COLLECTION}_"
-    collections = (await qdrant.get_collections()).collections
-    return [c.name for c in collections if c.name.startswith(prefix)]
+    names: dict[str, None] = {}  # ordered set of real collection names
+    for c in (await qdrant.get_collections()).collections:
+        if c.name.startswith(prefix):
+            names[c.name] = None
+    for a in (await qdrant.get_aliases()).aliases:
+        if a.alias_name.startswith(prefix):
+            names[a.collection_name] = None
+    return list(names)
 
 
 async def maintain_collection(collection_name: str) -> None:
@@ -1387,3 +1393,4 @@ async def root():
 #   ENRICH_VERSION=2            bump to re-describe every image (e.g. after changing the model)
 #   ENRICH_BACKFILL=0           don't touch factoids that predate this feature
 #   (more knobs: ENRICH_BATCH, ENRICH_MAX_IMAGES, ENRICH_MAX_IMAGE_BYTES, ENRICH_IMAGE_MAX_DIM, ...)
+
