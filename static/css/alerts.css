@@ -1,0 +1,71 @@
+/* ---------- Auth banner & editor error ---------- */
+
+.auth-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--warn-line);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius-card);
+  background: var(--warn-soft);
+}
+
+.auth-banner-text {
+  flex: 1 1 280px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.auth-banner-text strong {
+  margin-right: 4px;
+  color: var(--warn);
+}
+
+.auth-banner-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.auth-banner .btn {
+  height: 36px;
+  padding: 0 14px;
+}
+
+.editor-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-control);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.editor-error .link-btn {
+  border-color: currentColor;
+  color: inherit;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.load-more {
+  display: flex;
+  justify-content: center;
+}
+
+.load-more[hidden] {
+  display: none;
+}

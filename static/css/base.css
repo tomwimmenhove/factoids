@@ -1,0 +1,110 @@
+:root {
+  color-scheme: light dark;
+
+  /* Light: paper and ink */
+  --bg: #eef0ee;
+  --surface: #fbfbfa;
+  --surface-2: #f2f4f2;
+  --field: #ffffff;
+  --line: #dde1de;
+  --line-strong: #c3cac6;
+  --text: #1b2220;
+  --muted: #566360;
+  --muted-2: #6f7b77;
+  --accent: #2f45d4;
+  --accent-hover: #2539b8;
+  --accent-text: #2f45d4;
+  --accent-soft: rgba(47, 69, 212, 0.07);
+  --selection: rgba(47, 69, 212, 0.28);
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --danger-soft: rgba(180, 35, 24, 0.08);
+  --warn: #9a5a00;
+  --warn-soft: rgba(196, 120, 0, 0.10);
+  --warn-line: rgba(196, 120, 0, 0.38);
+  --good: #17724a;
+  --shadow-dialog: 0 24px 64px rgba(20, 30, 28, 0.28);
+  --backdrop: rgba(20, 28, 26, 0.45);
+
+  --radius-panel: 14px;
+  --radius-card: 10px;
+  --radius-control: 9px;
+
+  --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-read: Charter, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1312;
+    --surface: #171c1b;
+    --surface-2: #1f2524;
+    --field: #121615;
+    --line: #29312f;
+    --line-strong: #3a4543;
+    --text: #e9eeeb;
+    --muted: #a3afab;
+    --muted-2: #85918d;
+    --accent: #4a5fe8;
+    --accent-hover: #5b6ff0;
+    --accent-text: #a9b4ff;
+    --accent-soft: rgba(138, 154, 255, 0.10);
+    --selection: rgba(138, 154, 255, 0.40);
+    --on-accent: #ffffff;
+    --danger: #ff8d85;
+    --danger-soft: rgba(255, 141, 133, 0.10);
+    --warn: #f0b955;
+    --warn-soft: rgba(240, 185, 85, 0.10);
+    --warn-line: rgba(240, 185, 85, 0.38);
+    --good: #6fd6a2;
+    --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.55);
+    --backdrop: rgba(0, 0, 0, 0.6);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--selection);
+  color: inherit;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.shell {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: calc(28px + env(safe-area-inset-top, 0px)) 0 calc(40px + env(safe-area-inset-bottom, 0px));
+}

@@ -1,0 +1,38 @@
+// DOM references: every element the app touches, looked up once.
+
+const $ = (id) => document.getElementById(id);
+
+export const els = {
+  searchInput: $('searchInput'),
+  searchBtn: $('searchBtn'),
+  historyMenu: $('historyMenu'),
+  addBtn: $('addBtn'),
+  status: $('status'),
+  resultsMeta: $('resultsMeta'),
+  summaryBadge: $('summaryBadge'),
+  summaryWrap: $('summaryWrap'),
+  summaryEmpty: $('summaryEmpty'),
+  summaryLoading: $('summaryLoading'),
+  summaryLoadingText: $('summaryLoadingText'),
+  summaryText: $('summaryText'),
+  summaryInfo: $('summaryInfo'),
+  results: $('results'),
+  loadMoreWrap: $('loadMoreWrap'),
+  loadMoreBtn: $('loadMoreBtn'),
+  authBanner: $('authBanner'),
+  authBannerMsg: $('authBannerMsg'),
+  authLoginBtn: $('authLoginBtn'),
+  authDismissBtn: $('authDismissBtn'),
+  editorDialog: $('editorDialog'),
+  editorForm: $('editorForm'),
+  editorTitle: $('editorTitle'),
+  editorSubtitle: $('editorSubtitle'),
+  editorId: $('editorId'),
+  editorText: $('editorText'),
+  editorError: $('editorError'),
+  saveBtn: $('saveBtn'),
+  cancelBtn: $('cancelBtn'),
+  closeBtn: $('closeBtn'),
+  zoomDialog: $('imageZoom'),
+  zoomImg: $('imageZoomImg'),
+};

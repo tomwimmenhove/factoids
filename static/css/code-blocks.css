@@ -1,0 +1,54 @@
+/* ---------- Code blocks with copy button ---------- */
+
+.code-block {
+  margin: 0.8em 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.result-card .code-block {
+  background: var(--field);
+}
+
+.code-block-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px 3px 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font);
+}
+
+.code-lang {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+.code-block .link-btn {
+  margin-left: auto;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.code-block .link-btn[data-state="copied"] {
+  color: var(--good);
+}
+
+.code-block .link-btn[data-state="failed"] {
+  color: var(--danger);
+}
+
+.result-text .code-block > pre,
+.summary-body .code-block > pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
