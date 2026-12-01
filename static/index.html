@@ -1377,6 +1377,7 @@ dialog::backdrop {
     moreController: null,
     saving: false,
     pendingUploads: 0,
+    pendingJump: false,
   };
 
   /* =====================================================================
@@ -1418,9 +1419,10 @@ dialog::backdrop {
     typographer: true,
   });
 
-  // Every link opens in a new tab.
+  // Every link opens in a new tab, except in-page ones (#1, #2, …), which
+  // just scroll to the factoid.
   DOMPurify.addHook('afterSanitizeAttributes', (node) => {
-    if (node.tagName === 'A' && node.hasAttribute('href')) {
+    if (node.tagName === 'A' && node.hasAttribute('href') && !node.getAttribute('href').startsWith('#')) {
       node.setAttribute('target', '_blank');
       node.setAttribute('rel', 'noopener noreferrer');
     }
@@ -1671,10 +1673,12 @@ dialog::backdrop {
     }
 
     const frag = document.createDocumentFragment();
+    let number = append ? els.results.querySelectorAll(':scope > .result-card').length : 0;
 
     for (const item of results) {
       const article = document.createElement('article');
       article.className = 'result-card';
+      article.id = String(++number); // 1-based; makes /?q=…#3 jump to the third factoid
       article.dataset.id = item.id;
 
       const top = document.createElement('div');
@@ -1776,6 +1780,47 @@ dialog::backdrop {
   }
 
   /* =====================================================================
+   * Jump to a factoid: #1, #2, … (1-based position in the results list)
+   * ===================================================================== */
+  function getUrlHashNumber() {
+    const match = /^#(\d+)$/.exec(location.hash);
+    return match ? Number(match[1]) : 0;
+  }
+
+  async function jumpToHash(number = getUrlHashNumber()) {
+    if (!number) return;
+    const seq = state.searchSeq;
+    let target = document.getElementById(String(number));
+
+    // The factoid may be further down than the first page: load more until
+    // it shows up (or there is nothing more to load).
+    while (!target && state.hasMore && number <= SEARCH_MAX && seq === state.searchSeq) {
+      const before = state.results.length;
+      await loadMore();
+      if (state.results.length === before) break;
+      target = document.getElementById(String(number));
+    }
+
+    if (target && seq === state.searchSeq) target.scrollIntoView();
+  }
+
+  // Clicking an in-page #N link (in the summary or a factoid) scrolls without
+  // reloading anything or opening a new tab.
+  for (const container of [els.results, els.summaryText]) {
+    container.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href^="#"]');
+      if (!link || !container.contains(link)) return;
+      const match = /^#(\d+)$/.exec(link.getAttribute('href'));
+      if (!match) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) {
+        history.replaceState(history.state, '', `${location.pathname}${location.search}${link.hash}`);
+      }
+      jumpToHash(Number(match[1]));
+    });
+  }
+
+  /* =====================================================================
    * URL / history  (?q=… so the back button and shareable links work)
    *
    *  commit : Enter / Search button. Adds a history entry.
@@ -1794,6 +1839,7 @@ dialog::backdrop {
     else url.searchParams.delete('q');
 
     const current = getUrlQuery();
+    if (query !== current) url.hash = '';
     const wasTyped = Boolean(history.state?.typed);
 
     if (mode === 'commit') {
@@ -1864,6 +1910,10 @@ dialog::backdrop {
       els.resultsMeta.textContent = `Top ${n} result${n === 1 ? '' : 's'} for “${query}”.`;
       renderResults(state.results);
       setHasMore(more && n < SEARCH_MAX);
+      if (state.pendingJump) {
+        state.pendingJump = false;
+        jumpToHash();
+      }
 
       if (!summary) {
         setStatusText('');
@@ -2554,7 +2604,13 @@ dialog::backdrop {
   // Back / forward: restore the query from the URL.
   window.addEventListener('popstate', () => {
     const query = getUrlQuery();
+    // Only the #N part changed: just scroll, don't search again.
+    if (query === state.activeQuery && state.results.length) {
+      jumpToHash();
+      return;
+    }
     els.searchInput.value = query;
+    state.pendingJump = true;
     runSearch(query, { summary: true, history: 'none' });
   });
 
@@ -2571,6 +2627,7 @@ dialog::backdrop {
   const initialQuery = getUrlQuery();
   if (initialQuery) {
     els.searchInput.value = initialQuery;
+    state.pendingJump = true;
     runSearch(initialQuery, { summary: true, history: 'none' });
   } else {
     renderEmpty('Type a search term to find factoids.');
