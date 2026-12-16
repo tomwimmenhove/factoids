@@ -8,6 +8,8 @@ import { refreshSearch } from './search.js';
 import { findResult, state } from './state.js';
 import { snippet } from './util.js';
 
+let editor = null; // the text editor (js/text-editor.js), set by initEditor()
+
 function clearEditorError() {
   els.editorError.hidden = true;
   els.editorError.replaceChildren();
@@ -42,13 +44,14 @@ function openEditor({ mode, id = null, text = '' }) {
   state.currentEditId = id;
   clearEditorError();
   els.editorId.value = id || '';
-  els.editorText.value = text || '';
+  editor.setText(text || '');
   els.editorTitle.textContent = mode === 'edit' ? 'Edit factoid' : 'Add factoid';
   els.editorSubtitle.textContent = mode === 'edit'
     ? 'Saving adds the new version first, then deletes the old one, so the replacement receives a fresh UUID.'
     : 'Create a new factoid in your personal store.';
   els.editorDialog.showModal();
-  requestAnimationFrame(() => els.editorText.focus());
+  editor.refresh();
+  requestAnimationFrame(() => editor.focus());
 }
 
 function closeEditor() {
@@ -63,9 +66,9 @@ async function saveEditor() {
     return;
   }
 
-  const text = els.editorText.value.trim();
+  const text = editor.getText().trim();
   if (!text) {
-    els.editorText.focus();
+    editor.focus();
     return;
   }
 
@@ -124,12 +127,15 @@ function handleEdit(id) {
   openEditor({ mode: 'edit', id, text: item?.text || '' });
 }
 
-export function initEditor() {
+export function initEditor(textEditor) {
+  editor = textEditor;
+
   // Runs however the dialog closes (buttons, Esc), so state never goes stale.
   els.editorDialog.addEventListener('close', () => {
     state.currentEditId = null;
     state.mode = 'add';
     els.editorForm.reset();
+    editor.setText('');
     clearEditorError();
   });
 

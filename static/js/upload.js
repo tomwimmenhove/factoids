@@ -1,38 +1,15 @@
-// Pasting an image into the editor: upload it, then insert the Markdown for it.
+// Pasting (or dropping) an image into the editor: upload it, then insert the Markdown for it.
+// While the upload runs, the editor shows an "Uploading image…" chip in its place.
 
 import { UPLOAD_ORIGIN, UPLOAD_URL } from './config.js';
 import { showAuthBanner } from './auth.js';
-import { els } from './dom.js';
 import { state } from './state.js';
 
-export function initUpload() {
-  els.editorText.addEventListener('paste', async (event) => {
-    const items = Array.from(event.clipboardData?.items || []);
-    const imageItem = items.find(
-      (item) => item.kind === 'file' && item.type.startsWith('image/'),
-    );
-    if (!imageItem) return;
-
-    const file = imageItem.getAsFile();
-    if (!file) return;
-
-    event.preventDefault();
-
-    const field = els.editorText;
-    const start = field.selectionStart;
-    const end = field.selectionEnd;
+export function initUpload(editor) {
+  editor.onPasteImage = async (file) => {
     const placeholder = `__UPLOADING_IMAGE_${crypto.randomUUID()}__`;
-
-    field.value = field.value.slice(0, start) + placeholder + field.value.slice(end);
-    const caret = start + placeholder.length;
-    field.setSelectionRange(caret, caret);
-
-    const replacePlaceholder = (replacement) => {
-      const idx = field.value.indexOf(placeholder);
-      if (idx === -1) return;
-      field.value = field.value.slice(0, idx) + replacement + field.value.slice(idx + placeholder.length);
-      field.setSelectionRange(idx + replacement.length, idx + replacement.length);
-    };
+    editor.insertAtSelection(placeholder);
+    const replacePlaceholder = (replacement) => editor.replaceToken(placeholder, replacement);
 
     state.pendingUploads += 1;
     try {
@@ -69,5 +46,5 @@ export function initUpload() {
     } finally {
       state.pendingUploads -= 1;
     }
-  });
+  };
 }

@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/static/css/results.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/dialogs.css">
+  <link rel="stylesheet" href="/static/css/editor.css">
   <link rel="stylesheet" href="/static/css/code-blocks.css">
   <link rel="stylesheet" href="/static/css/alerts.css">
   <link rel="stylesheet" href="/static/css/history.css">
@@ -128,7 +129,7 @@
       </div>
       <div class="modal-body">
         <input id="editorId" type="hidden" />
-        <textarea id="editorText" class="editor-textarea" placeholder="Write the factoid here…" required></textarea>
+        <div id="editorText" class="editor-textarea"></div>
         <div id="editorError" class="editor-error" role="alert" hidden></div>
         <div class="modal-actions">
           <div class="right">

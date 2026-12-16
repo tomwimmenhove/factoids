@@ -1,0 +1,6 @@
+/* The editor host (#editorText) keeps the .editor-textarea look from dialogs.css; the
+   editor itself is styled in js/text-editor.js. A div can't use :focus, so mirror it. */
+.editor-textarea:focus-within {
+  outline: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  outline-offset: 1px;
+}

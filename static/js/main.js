@@ -13,16 +13,18 @@ import { initHistory } from './history.js';
 import { renderEmpty } from './render.js';
 import { initResultLinks, initSearch, runSearch, submitSearch } from './search.js';
 import { state } from './state.js';
+import { createTextEditor } from './text-editor.js';
 import { getUrlQuery } from './url.js';
 import { initUpload } from './upload.js';
 import { initZoom } from './zoom.js';
 
 initResultLinks();
 initZoom();
-initUpload();
+const textEditor = createTextEditor({ parent: els.editorText, placeholder: 'Write the factoid here…' });
+initUpload(textEditor);
 initHistory({ submitSearch });
 initSearch();
-initEditor();
+initEditor(textEditor);
 initAuth();
 
 const initialQuery = getUrlQuery();

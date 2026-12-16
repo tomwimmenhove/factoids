@@ -1,0 +1,33 @@
+/* Live preview under the editor textarea (shown only when the note contains an image). */
+.editor-preview {
+  margin-top: 10px;
+  padding: 10px 12px;
+  max-height: min(45vh, 420px);
+  overflow: auto;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.editor-preview::before {
+  content: "Preview";
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.editor-preview img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 6px 0;
+  border-radius: 6px;
+}
+
+.editor-preview > :first-child { margin-top: 0; }
+.editor-preview > :last-child { margin-bottom: 0; }
+.editor-preview pre { overflow: auto; }

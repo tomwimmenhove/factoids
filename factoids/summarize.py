@@ -29,7 +29,7 @@ def summary_context_entry(index: int, factoid: FactoidOut, images: Optional[list
     Inline data URIs are replaced by a short marker (they can be megabytes and the model
     can't use them; the description covers the content).
     """
-    entry = f"- {index + 1}: {_DATA_URI.sub('embedded-image', factoid.text)}"
+    entry = f"- ID {index + 1}: {_DATA_URI.sub('embedded-image', factoid.text)}"
 
     described = [
         i for i in (images or []) if isinstance(i, dict) and str(i.get("description") or "").strip()
@@ -88,7 +88,7 @@ async def generate_answer(
                 "Answer short and concise.\n"
                 "Add inline references to the factoids supporting each factual statement, "
                 "placing them immediately after the relevant sentence (e.g. `... [1](#1)` "
-                "or `... [1](#1), [3](#3)`), always as MarkDown links. "
+                "or `... [1](#1), [3](#3)`) where the number corresponds to the factoid's ID, always as MarkDown links. "
                 "\n\n"
                 f"Username: {username}\n"
                 f"Current date and time: {_now_str()}\n"
