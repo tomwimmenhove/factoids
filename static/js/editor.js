@@ -9,6 +9,7 @@ import { findResult, state } from './state.js';
 import { snippet } from './util.js';
 
 let editor = null; // the text editor (js/text-editor.js), set by initEditor()
+let initialText = ''; // what the dialog was opened with, to tell whether anything changed
 
 function clearEditorError() {
   els.editorError.hidden = true;
@@ -44,18 +45,35 @@ function openEditor({ mode, id = null, text = '' }) {
   state.currentEditId = id;
   clearEditorError();
   els.editorId.value = id || '';
-  editor.setText(text || '');
+  initialText = text || '';
   els.editorTitle.textContent = mode === 'edit' ? 'Edit factoid' : 'Add factoid';
   els.editorSubtitle.textContent = mode === 'edit'
     ? 'Saving adds the new version first, then deletes the old one, so the replacement receives a fresh UUID.'
     : 'Create a new factoid in your personal store.';
   els.editorDialog.showModal();
-  editor.refresh();
-  requestAnimationFrame(() => editor.focus());
+  // Build the editor once the dialog is visible, so it always starts from a clean slate.
+  editor.setText(initialText);
+  editor.focus();
 }
 
 function closeEditor() {
   if (els.editorDialog.open) els.editorDialog.close();
+}
+
+// Is there text the user would lose by closing now? (Not for a new, still-empty note, or an
+// edit that hasn't been changed.)
+function hasUnsavedText() {
+  return editor.getText().trim() !== initialText.trim();
+}
+
+function confirmDiscard() {
+  return !hasUnsavedText() || confirm('Discard your changes?');
+}
+
+// Close requested by the user (Cancel, ×, Esc). Saving closes via closeEditor() directly.
+function requestClose() {
+  if (state.saving) return;
+  if (confirmDiscard()) closeEditor();
 }
 
 async function saveEditor() {
@@ -135,18 +153,17 @@ export function initEditor(textEditor) {
     state.currentEditId = null;
     state.mode = 'add';
     els.editorForm.reset();
-    editor.setText('');
     clearEditorError();
   });
 
-  // Don't let Esc dismiss the dialog mid-save.
+  // Esc: not while saving, and ask first if there is text that would be lost.
   els.editorDialog.addEventListener('cancel', (event) => {
-    if (state.saving) event.preventDefault();
+    if (state.saving || !confirmDiscard()) event.preventDefault();
   });
 
   els.addBtn.addEventListener('click', () => openEditor({ mode: 'add' }));
-  els.cancelBtn.addEventListener('click', closeEditor);
-  els.closeBtn.addEventListener('click', closeEditor);
+  els.cancelBtn.addEventListener('click', requestClose);
+  els.closeBtn.addEventListener('click', requestClose);
 
   els.editorForm.addEventListener('submit', async (event) => {
     event.preventDefault();

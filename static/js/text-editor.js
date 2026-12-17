@@ -229,14 +229,18 @@ export function createTextEditor({ parent, placeholder = '' }) {
     }),
   ];
 
-  const createState = (doc) => EditorState.create({ doc, extensions });
-  const view = new EditorView({ state: createState(''), parent });
+  const createView = (doc) => new EditorView({ state: EditorState.create({ doc, extensions }), parent });
+  let view = createView('');
 
   api.getText = () => view.state.doc.toString();
 
-  // Replaces the whole document and clears undo history (used when the dialog opens/closes).
+  // Replaces the whole document with a brand-new editor (fresh DOM, undo history and input
+  // state). Reusing one view via setState() could leave stale content behind in the DOM when
+  // it happened while the dialog was hidden; a new view can't.
   api.setText = (text) => {
-    view.setState(createState(String(text ?? '')));
+    view.destroy();
+    parent.replaceChildren();
+    view = createView(String(text ?? ''));
   };
 
   api.focus = () => view.focus();
